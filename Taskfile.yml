@@ -1,0 +1,67 @@
+version: "3"
+
+vars:
+  TURBO: pnpm turbo run
+
+tasks:
+  # === Development ===
+  dev:
+    desc: Start development server
+    cmd: "{{.TURBO}} dev"
+
+  # === Build ===
+  build:
+    desc: Build all packages
+    cmd: "{{.TURBO}} build"
+
+  # === Code Quality ===
+  lint:
+    desc: Run oxlint
+    cmd: pnpm oxlint
+
+  lint:fix:
+    desc: Run oxlint with auto-fix
+    cmd: pnpm oxlint --fix
+
+  fmt:
+    desc: Format code with oxfmt
+    cmd: pnpm oxfmt .
+
+  fmt:check:
+    desc: Check code formatting
+    cmd: pnpm oxfmt --check .
+
+  type-check:
+    desc: Run TypeScript type checking
+    cmd: "{{.TURBO}} type-check"
+
+  # === Combined Checks ===
+  check:
+    desc: Run all checks (lint + fmt + type-check)
+    cmds:
+      - task: lint
+      - task: fmt:check
+      - task: type-check
+
+  fix:
+    desc: Auto-fix lint issues and format code
+    cmds:
+      - task: lint:fix
+      - task: fmt
+
+  # === Maintenance ===
+  clean:
+    desc: Clean build artifacts
+    cmd: "{{.TURBO}} clean"
+
+  install:
+    desc: Install dependencies
+    cmd: pnpm install
+
+  # === CI ===
+  ci:
+    desc: Run full CI pipeline
+    cmds:
+      - task: install
+      - task: check
+      - task: build

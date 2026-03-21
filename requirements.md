@@ -8,14 +8,14 @@
 
 ## 1. プロジェクト概要
 
-| 項目 | 内容 |
-|------|------|
-| プロジェクト名（仮） | MLB Stats JP |
-| 目的 | MLB選手・チーム情報を日本語で快適に検索・閲覧・比較できるWebサービス |
-| ターゲットユーザー | 全レベルのMLBファン（初心者〜コア） |
-| 主要言語 | 日本語メイン（選手名・UIすべて日本語） |
-| データ更新頻度 | シーズン単位（シーズン中は定期 revalidate） |
-| デザイン方針 | スポーツアプリ風（カードUI・グラフ定番） |
+| 項目                 | 内容                                                                 |
+| -------------------- | -------------------------------------------------------------------- |
+| プロジェクト名（仮） | MLB Stats JP                                                         |
+| 目的                 | MLB選手・チーム情報を日本語で快適に検索・閲覧・比較できるWebサービス |
+| ターゲットユーザー   | 全レベルのMLBファン（初心者〜コア）                                  |
+| 主要言語             | 日本語メイン（選手名・UIすべて日本語）                               |
+| データ更新頻度       | シーズン単位（シーズン中は定期 revalidate）                          |
+| デザイン方針         | スポーツアプリ風（カードUI・グラフ定番）                             |
 
 ---
 
@@ -27,12 +27,12 @@
 
 MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリクスにハマり中。ファンタジーベースボールはMLB公式アプリで3シーズン継続中。毎朝の通勤電車でスタッツを確認するのが日課。
 
-| 属性 | 内容 |
-|------|------|
-| 年齢 | 20代・デイリーユーザー（毎日チェック） |
-| 関心 | セイバーメトリクス・ファンタジースポーツ |
-| デバイス | スマホ＋PC 両方同程度 |
-| ITリテラシー | 高（エンジニア） |
+| 属性         | 内容                                     |
+| ------------ | ---------------------------------------- |
+| 年齢         | 20代・デイリーユーザー（毎日チェック）   |
+| 関心         | セイバーメトリクス・ファンタジースポーツ |
+| デバイス     | スマホ＋PC 両方同程度                    |
+| ITリテラシー | 高（エンジニア）                         |
 
 **目標・動機**
 
@@ -50,12 +50,12 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 
 ### 2.2 主な利用シーン
 
-| シーン | デバイス | 時間帯 | 所要 | 求めるもの |
-|--------|---------|--------|------|-----------|
-| 朝の通勤チェック | スマホ | 7〜9時 | 1〜2分 | 日本人選手への最短アクセス・カード表示 |
-| ファンタジー戦略タイム | PC | 夜（週1〜2回） | 10〜30分 | 選手比較・ソート可能なスタッツ表 |
-| 試合観戦中のながら見 | スマホ | 深夜〜早朝 | 断続的 | ダークモード・片手操作・検索速度 |
-| SNSでの話題共有 | スマホ | 随時 | 30秒 | 比較URLシェア・OGPプレビュー |
+| シーン                 | デバイス | 時間帯         | 所要     | 求めるもの                             |
+| ---------------------- | -------- | -------------- | -------- | -------------------------------------- |
+| 朝の通勤チェック       | スマホ   | 7〜9時         | 1〜2分   | 日本人選手への最短アクセス・カード表示 |
+| ファンタジー戦略タイム | PC       | 夜（週1〜2回） | 10〜30分 | 選手比較・ソート可能なスタッツ表       |
+| 試合観戦中のながら見   | スマホ   | 深夜〜早朝     | 断続的   | ダークモード・片手操作・検索速度       |
+| SNSでの話題共有        | スマホ   | 随時           | 30秒     | 比較URLシェア・OGPプレビュー           |
 
 ---
 
@@ -63,25 +63,25 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 
 ### 3.1 基本方針
 
-| 項目 | 方針 |
-|------|------|
-| 情報密度 | 高め。スタッツを省略せず出す。指標名にツールチップで説明を付けて全レベルに開く |
-| カラーモード | ダークモード標準搭載。システム設定に自動追従（深夜観戦ユーザー対応） |
-| タイポグラフィ | 数字は `font-variant-numeric: tabular-nums`（等幅）で縦揃え。Tailwind: `tabular-nums` |
-| モバイルレイアウト | 主要5スタッツをファーストビューに収める。横スクロールより縦積み優先 |
-| 日本人選手 | チーム詳細・検索結果で🇯🇵アイコン＋ハイライト表示 |
-| 体感速度 | Skeleton UIで遷移の待ちを感じさせない。検索は debounce 300ms |
+| 項目               | 方針                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| 情報密度           | 高め。スタッツを省略せず出す。指標名にツールチップで説明を付けて全レベルに開く        |
+| カラーモード       | ダークモード標準搭載。システム設定に自動追従（深夜観戦ユーザー対応）                  |
+| タイポグラフィ     | 数字は `font-variant-numeric: tabular-nums`（等幅）で縦揃え。Tailwind: `tabular-nums` |
+| モバイルレイアウト | 主要5スタッツをファーストビューに収める。横スクロールより縦積み優先                   |
+| 日本人選手         | チーム詳細・検索結果で🇯🇵アイコン＋ハイライト表示                                      |
+| 体感速度           | Skeleton UIで遷移の待ちを感じさせない。検索は debounce 300ms                          |
 
 ### 3.2 機能別UX優先順位
 
-| 優先度 | 機能 | 理由 |
-|--------|------|------|
-| 最高 | 日本人選手への最短アクセス | 毎朝1分チェックのメインフロー |
-| 最高 | 選手比較ページのURLシェア | ファンタジー勢のSNS共有ニーズ |
-| 高 | スタッツのソート・フィルタ | ファンタジーのロスター検討で必須 |
-| 高 | ダークモード | 深夜観戦中のながら見に直結 |
-| 中 | 指標のツールチップ説明 | セイバー系を全レベルに開く橋渡し |
-| 中 | OGP・SNSプレビュー | 比較URLシェア時の体験向上 |
+| 優先度 | 機能                       | 理由                             |
+| ------ | -------------------------- | -------------------------------- |
+| 最高   | 日本人選手への最短アクセス | 毎朝1分チェックのメインフロー    |
+| 最高   | 選手比較ページのURLシェア  | ファンタジー勢のSNS共有ニーズ    |
+| 高     | スタッツのソート・フィルタ | ファンタジーのロスター検討で必須 |
+| 高     | ダークモード               | 深夜観戦中のながら見に直結       |
+| 中     | 指標のツールチップ説明     | セイバー系を全レベルに開く橋渡し |
+| 中     | OGP・SNSプレビュー         | 比較URLシェア時の体験向上        |
 
 ### 3.3 Do / Don't
 
@@ -108,27 +108,27 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 
 ### 3.4 デザインリファレンス
 
-| 参考サイト | 参考にする点 |
-|-----------|------------|
-| The Athletic | 情報密度とグラフのバランス・データが多くても読みやすい余白設計 |
-| Sleeper（ファンタジーアプリ） | 選手カードのビジュアル強度・写真・数字・バッジの組み合わせ |
-| Baseball Savant | パーセンタイル表示で「良い/悪い」が色で一目でわかる数字の見せ方 |
+| 参考サイト                    | 参考にする点                                                    |
+| ----------------------------- | --------------------------------------------------------------- |
+| The Athletic                  | 情報密度とグラフのバランス・データが多くても読みやすい余白設計  |
+| Sleeper（ファンタジーアプリ） | 選手カードのビジュアル強度・写真・数字・バッジの組み合わせ      |
+| Baseball Savant               | パーセンタイル表示で「良い/悪い」が色で一目でわかる数字の見せ方 |
 
 ---
 
 ## 4. 技術スタック
 
-| レイヤー | 採用技術 |
-|----------|----------|
-| フレームワーク | Next.js 15（App Router） |
-| 言語 | TypeScript |
-| スタイリング | Tailwind CSS |
-| グラフ | Recharts または Chart.js |
-| データフェッチ | MLB Stats API（公式・無料）+ Next.js ISR fetch cache |
-| クライアント状態 | SWR（検索・比較の Client Component 部分） |
-| モノレポ | Turborepo + pnpm workspaces |
-| ホスティング | Vercel（想定） |
-| 日本語マッピング | 独自 JSON ファイル（`japanese-names.json`） |
+| レイヤー         | 採用技術                                             |
+| ---------------- | ---------------------------------------------------- |
+| フレームワーク   | Next.js 15（App Router）                             |
+| 言語             | TypeScript                                           |
+| スタイリング     | Tailwind CSS                                         |
+| グラフ           | Recharts または Chart.js                             |
+| データフェッチ   | MLB Stats API（公式・無料）+ Next.js ISR fetch cache |
+| クライアント状態 | SWR（検索・比較の Client Component 部分）            |
+| モノレポ         | Turborepo + pnpm workspaces                          |
+| ホスティング     | Vercel（想定）                                       |
+| 日本語マッピング | 独自 JSON ファイル（`japanese-names.json`）          |
 
 ---
 
@@ -136,13 +136,13 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 
 ### 3.1 ページ一覧
 
-| ページ名 | パス | SC/CC | 概要 |
-|----------|------|-------|------|
-| チーム一覧 | `/teams` | SC | 30球団をア・リーグ/ナ・リーグ・地区別にカード表示 |
-| チーム詳細 | `/teams/[teamId]` | SC | 40人ロスター・地区順位・チームスタッツ |
-| 選手検索 | `/players` | CC | 日本語名でもインクリメンタルサーチ、ポジション/チームフィルタ |
-| 選手詳細 | `/players/[playerId]` | SC | プロフィール・スタッツカード・グラフ表示 |
-| 選手比較 | `/compare` | CC | 2名を並べてスタッツ比較（URLで状態共有可） |
+| ページ名   | パス                  | SC/CC | 概要                                                          |
+| ---------- | --------------------- | ----- | ------------------------------------------------------------- |
+| チーム一覧 | `/teams`              | SC    | 30球団をア・リーグ/ナ・リーグ・地区別にカード表示             |
+| チーム詳細 | `/teams/[teamId]`     | SC    | 40人ロスター・地区順位・チームスタッツ                        |
+| 選手検索   | `/players`            | CC    | 日本語名でもインクリメンタルサーチ、ポジション/チームフィルタ |
+| 選手詳細   | `/players/[playerId]` | SC    | プロフィール・スタッツカード・グラフ表示                      |
+| 選手比較   | `/compare`            | CC    | 2名を並べてスタッツ比較（URLで状態共有可）                    |
 
 > SC = Server Component（ISRキャッシュ）、CC = Client Component（インタラクティブ）
 
@@ -192,40 +192,40 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 
 **打撃**
 
-| スタッツ | フィールド名 |
-|----------|-------------|
-| 打率 | `avg` |
-| 本塁打 | `homeRuns` |
-| 打点 | `rbi` |
-| 安打 | `hits` |
-| 出塁率 | `obp` |
-| 長打率 | `slg` |
-| OPS | `ops` |
-| 三振 | `strikeOuts` |
-| 四球 | `baseOnBalls` |
-| 盗塁 | `stolenBases` |
+| スタッツ | フィールド名  |
+| -------- | ------------- |
+| 打率     | `avg`         |
+| 本塁打   | `homeRuns`    |
+| 打点     | `rbi`         |
+| 安打     | `hits`        |
+| 出塁率   | `obp`         |
+| 長打率   | `slg`         |
+| OPS      | `ops`         |
+| 三振     | `strikeOuts`  |
+| 四球     | `baseOnBalls` |
+| 盗塁     | `stolenBases` |
 
 **投手**
 
-| スタッツ | フィールド名 |
-|----------|-------------|
-| 防御率 | `era` |
-| WHIP | `whip` |
+| スタッツ  | フィールド名      |
+| --------- | ----------------- |
+| 防御率    | `era`             |
+| WHIP      | `whip`            |
 | 勝利/敗北 | `wins` / `losses` |
-| セーブ | `saves` |
-| 奪三振 | `strikeOuts` |
-| 与四球 | `baseOnBalls` |
-| 投球回 | `inningsPitched` |
+| セーブ    | `saves`           |
+| 奪三振    | `strikeOuts`      |
+| 与四球    | `baseOnBalls`     |
+| 投球回    | `inningsPitched`  |
 
 ### 5.2 フェーズ2以降で追加するスタッツ（要別途データソース）
 
-| スタッツ | 取得元 | 備考 |
-|----------|--------|------|
-| wRC+ / wOBA | FanGraphs | 有料APIまたはデータ手動管理 |
-| FIP / xFIP | FanGraphs | 同上 |
-| WAR（fWAR / bWAR） | FanGraphs / Baseball Reference | 各サイト独自計算 |
-| OAA / DRS | Statcast / FanGraphs | 守備指標 |
-| 年俸・契約情報 | Spotrac等 | 有料サービス検討 |
+| スタッツ           | 取得元                         | 備考                        |
+| ------------------ | ------------------------------ | --------------------------- |
+| wRC+ / wOBA        | FanGraphs                      | 有料APIまたはデータ手動管理 |
+| FIP / xFIP         | FanGraphs                      | 同上                        |
+| WAR（fWAR / bWAR） | FanGraphs / Baseball Reference | 各サイト独自計算            |
+| OAA / DRS          | Statcast / FanGraphs           | 守備指標                    |
+| 年俸・契約情報     | Spotrac等                      | 有料サービス検討            |
 
 ---
 
@@ -236,15 +236,15 @@ MLB歴6年。大谷翔平をきっかけに沼り、今はセイバーメトリ�
 ベースURL：`https://statsapi.mlb.com/api/v1`  
 APIキー不要。HTTPS、CORS対応。
 
-| エンドポイント | 用途 |
-|----------------|------|
-| `GET /teams?sportId=1` | 全30球団一覧 |
-| `GET /teams/{teamId}/roster?rosterType=40Man` | チームロスター |
-| `GET /standings?leagueId=103,104&season={year}` | リーグ順位表 |
-| `GET /people/{playerId}` | 選手プロフィール |
-| `GET /people/search?names={query}&sportIds=1` | 選手名検索 |
-| `GET /people/{playerId}/stats?stats=season&group=hitting&season={year}` | 打撃成績 |
-| `GET /people/{playerId}/stats?stats=season&group=pitching&season={year}` | 投手成績 |
+| エンドポイント                                                           | 用途             |
+| ------------------------------------------------------------------------ | ---------------- |
+| `GET /teams?sportId=1`                                                   | 全30球団一覧     |
+| `GET /teams/{teamId}/roster?rosterType=40Man`                            | チームロスター   |
+| `GET /standings?leagueId=103,104&season={year}`                          | リーグ順位表     |
+| `GET /people/{playerId}`                                                 | 選手プロフィール |
+| `GET /people/search?names={query}&sportIds=1`                            | 選手名検索       |
+| `GET /people/{playerId}/stats?stats=season&group=hitting&season={year}`  | 打撃成績         |
+| `GET /people/{playerId}/stats?stats=season&group=pitching&season={year}` | 投手成績         |
 
 ### 6.2 日本語名マスターデータ（独自管理）
 
@@ -321,11 +321,11 @@ mlb-stats-jp/                        # Turborepo root
 
 ## 10. データフェッチ戦略
 
-| 場所 | 戦略 | 用途 |
-|------|------|------|
-| Server Component | `fetch(url, { next: { revalidate: 3600 } })` | チーム一覧・チーム詳細・選手詳細 |
-| `generateStaticParams` | ビルド時静的生成 | `/teams/[teamId]`・`/players/[playerId]` |
-| Client Component + SWR | `/api/players/search` 内部Route Handler | 選手検索・比較 |
+| 場所                   | 戦略                                         | 用途                                     |
+| ---------------------- | -------------------------------------------- | ---------------------------------------- |
+| Server Component       | `fetch(url, { next: { revalidate: 3600 } })` | チーム一覧・チーム詳細・選手詳細         |
+| `generateStaticParams` | ビルド時静的生成                             | `/teams/[teamId]`・`/players/[playerId]` |
+| Client Component + SWR | `/api/players/search` 内部Route Handler      | 選手検索・比較                           |
 
 ---
 
@@ -356,13 +356,13 @@ mlb-stats-jp/                        # Turborepo root
 
 すべての検討事項について意思決定済み。
 
-| 項目 | 決定内容 | 備考 |
-|------|----------|------|
-| 日本語名マスターデータ管理 | **DBで管理**（将来的に管理画面を作る） | Turborepo の `apps/admin` で対応予定 |
-| セイバーメトリクス系スタッツ調達 | **pybaseball + GitHub Actions + DB**（Option A） | 下記参照 |
-| 年俸データ | **フェーズ2以降に検討**（Spotrac等） | MVP対象外 |
-| モバイル対応 | **レスポンシブのみ**（PWAなし） | PWAはフェーズ2以降の候補 |
-| SNSシェア機能・OGP | **フェーズ2以降に追加** | 比較URLシェア + `generateMetadata` によるOGP動的生成 |
+| 項目                             | 決定内容                                         | 備考                                                 |
+| -------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
+| 日本語名マスターデータ管理       | **DBで管理**（将来的に管理画面を作る）           | Turborepo の `apps/admin` で対応予定                 |
+| セイバーメトリクス系スタッツ調達 | **pybaseball + GitHub Actions + DB**（Option A） | 下記参照                                             |
+| 年俸データ                       | **フェーズ2以降に検討**（Spotrac等）             | MVP対象外                                            |
+| モバイル対応                     | **レスポンシブのみ**（PWAなし）                  | PWAはフェーズ2以降の候補                             |
+| SNSシェア機能・OGP               | **フェーズ2以降に追加**                          | 比較URLシェア + `generateMetadata` によるOGP動的生成 |
 
 ### セイバーメトリクス系スタッツ 調達アーキテクチャ
 
@@ -385,11 +385,11 @@ pybaseball（Python）
 
 ### フェーズ計画
 
-| フェーズ | 内容 | データソース |
-|----------|------|-------------|
-| フェーズ1（MVP） | 標準スタッツ（打率・HR・OPS・ERA・WHIPなど） | MLB Stats API |
-| フェーズ2 | wRC+・FIP・WAR・wOBA追加、SNSシェア・OGP対応 | pybaseball + DB |
-| フェーズ3 | 年俸・契約情報、PWA化、管理画面 | Spotrac等・別途検討 |
+| フェーズ         | 内容                                         | データソース        |
+| ---------------- | -------------------------------------------- | ------------------- |
+| フェーズ1（MVP） | 標準スタッツ（打率・HR・OPS・ERA・WHIPなど） | MLB Stats API       |
+| フェーズ2        | wRC+・FIP・WAR・wOBA追加、SNSシェア・OGP対応 | pybaseball + DB     |
+| フェーズ3        | 年俸・契約情報、PWA化、管理画面              | Spotrac等・別途検討 |
 
 ---
 
@@ -404,49 +404,49 @@ pybaseball（Python）
 
 ### 13.2 テーブル一覧
 
-| テーブル名 | 用途 |
-|-----------|------|
-| `japanese_players` | 日本人選手の日本語名・メタ情報（マスター） |
-| `batting_sabermetrics` | FanGraphs由来の打撃高度指標（年次） |
-| `pitching_sabermetrics` | FanGraphs由来の投手高度指標（年次） |
-| `import_logs` | pybaseball バッチ実行履歴 |
+| テーブル名              | 用途                                       |
+| ----------------------- | ------------------------------------------ |
+| `japanese_players`      | 日本人選手の日本語名・メタ情報（マスター） |
+| `batting_sabermetrics`  | FanGraphs由来の打撃高度指標（年次）        |
+| `pitching_sabermetrics` | FanGraphs由来の投手高度指標（年次）        |
+| `import_logs`           | pybaseball バッチ実行履歴                  |
 
 ### 13.3 `japanese_players`
 
 日本語名マスター。MLB Stats APIのplayerIdをPKとして管理。
 
-| カラム名 | 型 | 制約 | 説明 |
-|----------|----|------|------|
-| `mlb_player_id` | integer | PK | MLB Stats API の playerId（例: 660271） |
-| `name_ja` | varchar(50) | NOT NULL | 日本語氏名（例: 大谷翔平） |
-| `name_ja_kana` | varchar(100) | nullable | カナ表記（検索用） |
-| `name_en` | varchar(100) | NOT NULL | 英語氏名（例: Shohei Ohtani） |
-| `is_highlighted` | boolean | default true | チーム詳細・検索でハイライト表示するか |
-| `is_active` | boolean | default true | 現役フラグ（引退後も履歴として残す） |
-| `fg_player_id` | varchar(20) | nullable | FanGraphs player ID（セイバー系JOIN用） |
-| `notes` | text | nullable | 管理メモ（二刀流フラグなど自由記述） |
-| `created_at` | timestamptz | NOT NULL | 登録日時 |
-| `updated_at` | timestamptz | NOT NULL | 更新日時 |
+| カラム名         | 型           | 制約         | 説明                                    |
+| ---------------- | ------------ | ------------ | --------------------------------------- |
+| `mlb_player_id`  | integer      | PK           | MLB Stats API の playerId（例: 660271） |
+| `name_ja`        | varchar(50)  | NOT NULL     | 日本語氏名（例: 大谷翔平）              |
+| `name_ja_kana`   | varchar(100) | nullable     | カナ表記（検索用）                      |
+| `name_en`        | varchar(100) | NOT NULL     | 英語氏名（例: Shohei Ohtani）           |
+| `is_highlighted` | boolean      | default true | チーム詳細・検索でハイライト表示するか  |
+| `is_active`      | boolean      | default true | 現役フラグ（引退後も履歴として残す）    |
+| `fg_player_id`   | varchar(20)  | nullable     | FanGraphs player ID（セイバー系JOIN用） |
+| `notes`          | text         | nullable     | 管理メモ（二刀流フラグなど自由記述）    |
+| `created_at`     | timestamptz  | NOT NULL     | 登録日時                                |
+| `updated_at`     | timestamptz  | NOT NULL     | 更新日時                                |
 
 ### 13.4 `batting_sabermetrics`
 
 FanGraphs由来の打撃高度指標。pybaseballバッチで年次インポート。
 
-| カラム名 | 型 | 制約 | 説明 |
-|----------|----|------|------|
-| `id` | serial | PK | サロゲートキー |
-| `mlb_player_id` | integer | NOT NULL | MLB Stats API の playerId |
-| `fg_player_id` | varchar(20) | NOT NULL | FanGraphs player ID |
-| `season` | smallint | NOT NULL | シーズン年（例: 2025） |
-| `wrc_plus` | numeric(6,1) | nullable | wRC+（リーグ平均100） |
-| `woba` | numeric(5,3) | nullable | wOBA |
-| `babip` | numeric(5,3) | nullable | BABIP |
-| `war` | numeric(5,1) | nullable | fWAR（FanGraphs版） |
-| `bb_pct` | numeric(5,3) | nullable | 四球率（BB%） |
-| `k_pct` | numeric(5,3) | nullable | 三振率（K%） |
-| `iso` | numeric(5,3) | nullable | ISO（長打力） |
-| `plate_appearances` | integer | nullable | 打席数（最小基準フィルタ用） |
-| `imported_at` | timestamptz | NOT NULL | バッチ実行日時 |
+| カラム名            | 型           | 制約     | 説明                         |
+| ------------------- | ------------ | -------- | ---------------------------- |
+| `id`                | serial       | PK       | サロゲートキー               |
+| `mlb_player_id`     | integer      | NOT NULL | MLB Stats API の playerId    |
+| `fg_player_id`      | varchar(20)  | NOT NULL | FanGraphs player ID          |
+| `season`            | smallint     | NOT NULL | シーズン年（例: 2025）       |
+| `wrc_plus`          | numeric(6,1) | nullable | wRC+（リーグ平均100）        |
+| `woba`              | numeric(5,3) | nullable | wOBA                         |
+| `babip`             | numeric(5,3) | nullable | BABIP                        |
+| `war`               | numeric(5,1) | nullable | fWAR（FanGraphs版）          |
+| `bb_pct`            | numeric(5,3) | nullable | 四球率（BB%）                |
+| `k_pct`             | numeric(5,3) | nullable | 三振率（K%）                 |
+| `iso`               | numeric(5,3) | nullable | ISO（長打力）                |
+| `plate_appearances` | integer      | nullable | 打席数（最小基準フィルタ用） |
+| `imported_at`       | timestamptz  | NOT NULL | バッチ実行日時               |
 
 **制約・インデックス**
 
@@ -457,22 +457,22 @@ FanGraphs由来の打撃高度指標。pybaseballバッチで年次インポー�
 
 FanGraphs由来の投手高度指標。打撃と同構造。
 
-| カラム名 | 型 | 制約 | 説明 |
-|----------|----|------|------|
-| `id` | serial | PK | サロゲートキー |
-| `mlb_player_id` | integer | NOT NULL | MLB Stats API の playerId |
-| `fg_player_id` | varchar(20) | NOT NULL | FanGraphs player ID |
-| `season` | smallint | NOT NULL | シーズン年 |
-| `fip` | numeric(5,2) | nullable | FIP（守備無関係防御率） |
-| `xfip` | numeric(5,2) | nullable | xFIP（HR正規化FIP） |
-| `war` | numeric(5,1) | nullable | fWAR（FanGraphs版） |
-| `k_per_9` | numeric(5,2) | nullable | K/9（9回あたり奪三振） |
-| `bb_per_9` | numeric(5,2) | nullable | BB/9（9回あたり与四球） |
-| `k_bb_pct` | numeric(5,3) | nullable | K-BB%（制球力指標） |
-| `hr_per_9` | numeric(5,2) | nullable | HR/9 |
-| `lob_pct` | numeric(5,3) | nullable | LOB%（残塁率） |
+| カラム名          | 型           | 制約     | 説明                         |
+| ----------------- | ------------ | -------- | ---------------------------- |
+| `id`              | serial       | PK       | サロゲートキー               |
+| `mlb_player_id`   | integer      | NOT NULL | MLB Stats API の playerId    |
+| `fg_player_id`    | varchar(20)  | NOT NULL | FanGraphs player ID          |
+| `season`          | smallint     | NOT NULL | シーズン年                   |
+| `fip`             | numeric(5,2) | nullable | FIP（守備無関係防御率）      |
+| `xfip`            | numeric(5,2) | nullable | xFIP（HR正規化FIP）          |
+| `war`             | numeric(5,1) | nullable | fWAR（FanGraphs版）          |
+| `k_per_9`         | numeric(5,2) | nullable | K/9（9回あたり奪三振）       |
+| `bb_per_9`        | numeric(5,2) | nullable | BB/9（9回あたり与四球）      |
+| `k_bb_pct`        | numeric(5,3) | nullable | K-BB%（制球力指標）          |
+| `hr_per_9`        | numeric(5,2) | nullable | HR/9                         |
+| `lob_pct`         | numeric(5,3) | nullable | LOB%（残塁率）               |
 | `innings_pitched` | numeric(6,1) | nullable | 投球回（最小基準フィルタ用） |
-| `imported_at` | timestamptz | NOT NULL | バッチ実行日時 |
+| `imported_at`     | timestamptz  | NOT NULL | バッチ実行日時               |
 
 **制約・インデックス**
 
@@ -483,15 +483,15 @@ FanGraphs由来の投手高度指標。打撃と同構造。
 
 pybaseballバッチの実行履歴管理テーブル。
 
-| カラム名 | 型 | 制約 | 説明 |
-|----------|----|------|------|
-| `id` | serial | PK | — |
-| `season` | smallint | NOT NULL | 対象シーズン年 |
-| `target` | varchar(30) | NOT NULL | batting / pitching |
-| `status` | varchar(20) | NOT NULL | success / failed / partial |
-| `rows_inserted` | integer | nullable | 挿入件数 |
-| `error_message` | text | nullable | 失敗時のエラー内容 |
-| `executed_at` | timestamptz | NOT NULL | 実行日時 |
+| カラム名        | 型          | 制約     | 説明                       |
+| --------------- | ----------- | -------- | -------------------------- |
+| `id`            | serial      | PK       | —                          |
+| `season`        | smallint    | NOT NULL | 対象シーズン年             |
+| `target`        | varchar(30) | NOT NULL | batting / pitching         |
+| `status`        | varchar(20) | NOT NULL | success / failed / partial |
+| `rows_inserted` | integer     | nullable | 挿入件数                   |
+| `error_message` | text        | nullable | 失敗時のエラー内容         |
+| `executed_at`   | timestamptz | NOT NULL | 実行日時                   |
 
 ### 13.7 IDマッピングの注意点
 

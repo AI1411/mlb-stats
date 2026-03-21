@@ -1,0 +1,20 @@
+{
+  "name": "mlb-stats",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "type-check": "turbo run type-check",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "oxfmt": "^0",
+    "oxlint": "^1",
+    "turbo": "^2"
+  },
+  "packageManager": "pnpm@10.6.5"
+}

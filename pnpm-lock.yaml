@@ -91,6 +91,9 @@ importers:
 
   packages/mlb-api:
     dependencies:
+      '@mlb-stats/db':
+        specifier: workspace:*
+        version: link:../db
       '@mlb-stats/types':
         specifier: workspace:*
         version: link:../types

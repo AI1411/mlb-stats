@@ -9,4 +9,4 @@ const client = postgres(connectionString);
 export const db = drizzle(client, { schema });
 
 export * from "./schema";
-export { eq, or, ilike } from "drizzle-orm";
+export { eq, or, ilike, desc, asc, gt } from "drizzle-orm";

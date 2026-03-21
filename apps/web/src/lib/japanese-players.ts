@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db, japanesePlayers, eq, or, ilike } from "@mlb-stats/db";
 import type { JapanesePlayerEntry } from "@mlb-stats/types";
 
@@ -11,7 +12,18 @@ function toEntry(row: typeof japanesePlayers.$inferSelect): JapanesePlayerEntry 
   };
 }
 
-export async function getJapaneseName(
+async function _getAllJapanesePlayers(): Promise<JapanesePlayerEntry[]> {
+  const rows = await db.select().from(japanesePlayers);
+  return rows.map(toEntry);
+}
+
+export const getAllJapanesePlayers = unstable_cache(
+  _getAllJapanesePlayers,
+  ["japanese-players-all"],
+  { revalidate: 3600, tags: ["japanese-players"] }
+);
+
+async function _getJapaneseName(
   playerId: number
 ): Promise<JapanesePlayerEntry | undefined> {
   const rows = await db
@@ -22,18 +34,15 @@ export async function getJapaneseName(
   return rows[0] ? toEntry(rows[0]) : undefined;
 }
 
-export async function isJapanesePlayer(playerId: number): Promise<boolean> {
-  const rows = await db
-    .select({ mlbPlayerId: japanesePlayers.mlbPlayerId })
-    .from(japanesePlayers)
-    .where(eq(japanesePlayers.mlbPlayerId, playerId))
-    .limit(1);
-  return rows.length > 0;
-}
+export const getJapaneseName = unstable_cache(
+  _getJapaneseName,
+  ["japanese-player"],
+  { revalidate: 3600, tags: ["japanese-players"] }
+);
 
-export async function getAllJapanesePlayers(): Promise<JapanesePlayerEntry[]> {
-  const rows = await db.select().from(japanesePlayers);
-  return rows.map(toEntry);
+export async function isJapanesePlayer(playerId: number): Promise<boolean> {
+  const player = await getJapaneseName(playerId);
+  return !!player;
 }
 
 export async function searchJapanesePlayers(

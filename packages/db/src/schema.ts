@@ -52,6 +52,14 @@ export const pitchingSabermetrics = pgTable("pitching_sabermetrics", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// APIキャッシュ
+export const apiCache = pgTable("api_cache", {
+  key: text("key").primaryKey(),
+  data: text("data").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // バッチ実行履歴
 export const importLogs = pgTable("import_logs", {
   id: serial("id").primaryKey(),

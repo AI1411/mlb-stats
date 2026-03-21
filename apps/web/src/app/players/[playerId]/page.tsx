@@ -15,6 +15,8 @@ import {
 } from "@/lib/utils/stats";
 import { StatsTabSwitcher } from "@/components/players/StatsTabSwitcher";
 import { StatsChart } from "@/components/players/StatsChart";
+import { SabermetricsCard } from "@/components/players/SabermetricsCard";
+import { getPlayerBattingSabermetrics, getPlayerPitchingSabermetrics } from "@/lib/sabermetrics";
 
 const CURRENT_SEASON = 2025;
 
@@ -40,11 +42,13 @@ export default async function PlayerDetailPage({ params }: Props) {
   const { playerId } = await params;
   const id = Number(playerId);
 
-  const [player, stats, careerHitting, careerPitching] = await Promise.all([
+  const [player, stats, careerHitting, careerPitching, saberBatting, saberPitching] = await Promise.all([
     getPlayer(id),
     getPlayerStats(id, CURRENT_SEASON),
     getPlayerCareerHitting(id),
     getPlayerCareerPitching(id),
+    getPlayerBattingSabermetrics(id),
+    getPlayerPitchingSabermetrics(id),
   ]);
 
   const jp = await getJapaneseName(id);
@@ -148,6 +152,13 @@ export default async function PlayerDetailPage({ params }: Props) {
               </p>
             </Card>
           )}
+        </div>
+      )}
+
+      {/* Sabermetrics */}
+      {(saberBatting.length > 0 || saberPitching.length > 0) && (
+        <div className="mt-6">
+          <SabermetricsCard batting={saberBatting} pitching={saberPitching} />
         </div>
       )}
 

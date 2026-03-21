@@ -8,6 +8,13 @@
       "when": 1774077717290,
       "tag": "0000_special_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1774083442048,
+      "tag": "0001_huge_hydra",
+      "breakpoints": true
     }
   ]
 }

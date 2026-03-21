@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import useSWR from "swr";
 import { Card, CardHeader, CardTitle, Badge, StatValue } from "@/components/ui";
@@ -18,6 +18,28 @@ interface SearchResult {
   teamId?: number | null;
 }
 
+interface SaberBattingData {
+  season: number;
+  wrcPlus: number | null;
+  woba: number | null;
+  war: number | null;
+  babip: number | null;
+  iso: number | null;
+  hardHitPct: number | null;
+  barrelPct: number | null;
+}
+
+interface SaberPitchingData {
+  season: number;
+  fip: number | null;
+  xFip: number | null;
+  war: number | null;
+  kPct: number | null;
+  bbPct: number | null;
+  cswPct: number | null;
+  hardHitPct: number | null;
+}
+
 interface PlayerData {
   player: {
     id: number;
@@ -27,6 +49,8 @@ interface PlayerData {
   };
   hitting: Record<string, string | number> | null;
   pitching: Record<string, string | number> | null;
+  saberBatting: SaberBattingData[];
+  saberPitching: SaberPitchingData[];
 }
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
@@ -182,7 +206,23 @@ function PlayerSelector({
   );
 }
 
-type CompareTab = "hitting" | "pitching";
+type CompareTab = "hitting" | "pitching" | "sabermetrics";
+
+/* ── Saber formatting helpers ── */
+function saberFmt(val: number | null | undefined, decimals = 3): string {
+  if (val == null) return "—";
+  return val.toFixed(decimals);
+}
+
+function saberPct(val: number | null | undefined): string {
+  if (val == null) return "—";
+  return `${(val * 100).toFixed(1)}%`;
+}
+
+function saberInt(val: number | null | undefined): string {
+  if (val == null) return "—";
+  return Math.round(val).toString();
+}
 
 function CompareTable({
   player1,
@@ -199,6 +239,10 @@ function CompareTable({
   const p1DualThreat = !!(player1.hitting && player1.pitching);
   const p2DualThreat = !!(player2.hitting && player2.pitching);
   const anyDualThreat = p1DualThreat || p2DualThreat;
+
+  const hasSaber =
+    (player1.saberBatting?.length > 0 || player1.saberPitching?.length > 0) &&
+    (player2.saberBatting?.length > 0 || player2.saberPitching?.length > 0);
 
   const defaultTab: CompareTab = hasHitting ? "hitting" : "pitching";
   const [activeTab, setActiveTab] = useState<CompareTab>(defaultTab);
@@ -224,6 +268,8 @@ function CompareTable({
     { label: "投球回", key: "inningsPitched", format: (v: string | number) => String(v), lowerIsBetter: false },
   ];
 
+  const showTabs = (hasHitting && hasPitching) || hasSaber;
+
   return (
     <div className="space-y-6 animate-(--animate-fade-in)">
       {/* Player Headers */}
@@ -236,30 +282,47 @@ function CompareTable({
       </div>
 
       {/* Tab Switcher */}
-      {hasHitting && hasPitching && (
+      {showTabs && (
         <div className="flex gap-1 rounded-lg bg-(--color-surface) p-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("hitting")}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
-              activeTab === "hitting"
-                ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
-                : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
-            }`}
-          >
-            打撃比較
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("pitching")}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
-              activeTab === "pitching"
-                ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
-                : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
-            }`}
-          >
-            投手比較
-          </button>
+          {hasHitting && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("hitting")}
+              className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
+                activeTab === "hitting"
+                  ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                  : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
+              }`}
+            >
+              打撃比較
+            </button>
+          )}
+          {hasPitching && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("pitching")}
+              className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
+                activeTab === "pitching"
+                  ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                  : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
+              }`}
+            >
+              投手比較
+            </button>
+          )}
+          {hasSaber && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("sabermetrics")}
+              className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
+                activeTab === "sabermetrics"
+                  ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                  : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
+              }`}
+            >
+              指標比較
+            </button>
+          )}
         </div>
       )}
 
@@ -334,7 +397,164 @@ function CompareTable({
           )}
         </Card>
       )}
+
+      {/* Sabermetrics Comparison */}
+      {activeTab === "sabermetrics" && hasSaber && (
+        <SabermetricsCompare player1={player1} player2={player2} />
+      )}
     </div>
+  );
+}
+
+function SabermetricsCompare({
+  player1,
+  player2,
+}: {
+  player1: PlayerData;
+  player2: PlayerData;
+}) {
+  // Find seasons where both players have data
+  const commonSeasons = useMemo(() => {
+    const p1Seasons = new Set([
+      ...(player1.saberBatting?.map((b) => b.season) ?? []),
+      ...(player1.saberPitching?.map((p) => p.season) ?? []),
+    ]);
+    const p2Seasons = new Set([
+      ...(player2.saberBatting?.map((b) => b.season) ?? []),
+      ...(player2.saberPitching?.map((p) => p.season) ?? []),
+    ]);
+    return [...p1Seasons].filter((s) => p2Seasons.has(s)).sort((a, b) => b - a);
+  }, [player1, player2]);
+
+  const [selectedSeason, setSelectedSeason] = useState<number>(
+    commonSeasons[0] ?? 2024
+  );
+
+  if (commonSeasons.length === 0) {
+    return (
+      <Card className="animate-(--animate-fade-in)">
+        <CardHeader>
+          <CardTitle>指標比較</CardTitle>
+        </CardHeader>
+        <p className="py-4 text-center text-sm text-(--color-text-muted)">
+          両選手に共通するシーズンのセイバーメトリクスデータがありません
+        </p>
+      </Card>
+    );
+  }
+
+  const p1Batting = player1.saberBatting?.find((b) => b.season === selectedSeason);
+  const p2Batting = player2.saberBatting?.find((b) => b.season === selectedSeason);
+  const p1Pitching = player1.saberPitching?.find((p) => p.season === selectedSeason);
+  const p2Pitching = player2.saberPitching?.find((p) => p.season === selectedSeason);
+
+  const hasBattingSaber = !!(p1Batting && p2Batting);
+  const hasPitchingSaber = !!(p1Pitching && p2Pitching);
+
+  const battingSaberStats: {
+    label: string;
+    getValue: (d: SaberBattingData) => string;
+    getRaw: (d: SaberBattingData) => number;
+    higherIsBetter: boolean;
+  }[] = [
+    { label: "wRC+", getValue: (d) => saberInt(d.wrcPlus), getRaw: (d) => d.wrcPlus ?? NaN, higherIsBetter: true },
+    { label: "wOBA", getValue: (d) => saberFmt(d.woba), getRaw: (d) => d.woba ?? NaN, higherIsBetter: true },
+    { label: "WAR", getValue: (d) => saberFmt(d.war, 1), getRaw: (d) => d.war ?? NaN, higherIsBetter: true },
+    { label: "BABIP", getValue: (d) => saberFmt(d.babip), getRaw: (d) => d.babip ?? NaN, higherIsBetter: true },
+    { label: "ISO", getValue: (d) => saberFmt(d.iso), getRaw: (d) => d.iso ?? NaN, higherIsBetter: true },
+    { label: "Hard Hit%", getValue: (d) => saberPct(d.hardHitPct), getRaw: (d) => d.hardHitPct ?? NaN, higherIsBetter: true },
+    { label: "Barrel%", getValue: (d) => saberPct(d.barrelPct), getRaw: (d) => d.barrelPct ?? NaN, higherIsBetter: true },
+  ];
+
+  const pitchingSaberStats: {
+    label: string;
+    getValue: (d: SaberPitchingData) => string;
+    getRaw: (d: SaberPitchingData) => number;
+    higherIsBetter: boolean;
+  }[] = [
+    { label: "FIP", getValue: (d) => saberFmt(d.fip, 2), getRaw: (d) => d.fip ?? NaN, higherIsBetter: false },
+    { label: "xFIP", getValue: (d) => saberFmt(d.xFip, 2), getRaw: (d) => d.xFip ?? NaN, higherIsBetter: false },
+    { label: "WAR", getValue: (d) => saberFmt(d.war, 1), getRaw: (d) => d.war ?? NaN, higherIsBetter: true },
+    { label: "K%", getValue: (d) => saberPct(d.kPct), getRaw: (d) => d.kPct ?? NaN, higherIsBetter: true },
+    { label: "BB%", getValue: (d) => saberPct(d.bbPct), getRaw: (d) => d.bbPct ?? NaN, higherIsBetter: false },
+    { label: "CSW%", getValue: (d) => saberPct(d.cswPct), getRaw: (d) => d.cswPct ?? NaN, higherIsBetter: true },
+    { label: "Hard Hit%", getValue: (d) => saberPct(d.hardHitPct), getRaw: (d) => d.hardHitPct ?? NaN, higherIsBetter: false },
+  ];
+
+  return (
+    <Card className="animate-(--animate-fade-in)">
+      <CardHeader>
+        <CardTitle>指標比較</CardTitle>
+        <div className="flex flex-wrap gap-1">
+          {commonSeasons.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSelectedSeason(s)}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                s === selectedSeason
+                  ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                  : "text-(--color-text-muted) hover:bg-(--color-surface-hover) hover:text-(--color-text-secondary)"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </CardHeader>
+
+      <div className="space-y-5 animate-(--animate-fade-in)" key={selectedSeason}>
+        {/* Batting Sabermetrics */}
+        {hasBattingSaber && (
+          <div>
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-(--color-text-muted)">
+              打撃指標
+            </h4>
+            <div className="space-y-2">
+              {battingSaberStats.map((stat) => (
+                <CompareRow
+                  key={stat.label}
+                  label={stat.label}
+                  value1={stat.getValue(p1Batting!)}
+                  value2={stat.getValue(p2Batting!)}
+                  raw1={stat.getRaw(p1Batting!)}
+                  raw2={stat.getRaw(p2Batting!)}
+                  higherIsBetter={stat.higherIsBetter}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Pitching Sabermetrics */}
+        {hasPitchingSaber && (
+          <div>
+            <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-(--color-text-muted)">
+              投球指標
+            </h4>
+            <div className="space-y-2">
+              {pitchingSaberStats.map((stat) => (
+                <CompareRow
+                  key={stat.label}
+                  label={stat.label}
+                  value1={stat.getValue(p1Pitching!)}
+                  value2={stat.getValue(p2Pitching!)}
+                  raw1={stat.getRaw(p1Pitching!)}
+                  raw2={stat.getRaw(p2Pitching!)}
+                  higherIsBetter={stat.higherIsBetter}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!hasBattingSaber && !hasPitchingSaber && (
+          <p className="py-4 text-center text-sm text-(--color-text-muted)">
+            {selectedSeason}シーズンの共通セイバーメトリクスデータがありません
+          </p>
+        )}
+      </div>
+    </Card>
   );
 }
 

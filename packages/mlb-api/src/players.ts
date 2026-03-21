@@ -39,6 +39,24 @@ export async function getPlayerPitchingStats(
   return data.stats[0]?.splits ?? [];
 }
 
+export async function getPlayerCareerHitting(
+  playerId: number,
+): Promise<SeasonStats<HittingStats>[]> {
+  const data = await fetchJson<{
+    stats: Array<{ splits: SeasonStats<HittingStats>[] }>;
+  }>(`/people/${playerId}/stats?stats=yearByYear&group=hitting`);
+  return data.stats[0]?.splits ?? [];
+}
+
+export async function getPlayerCareerPitching(
+  playerId: number,
+): Promise<SeasonStats<PitchingStats>[]> {
+  const data = await fetchJson<{
+    stats: Array<{ splits: SeasonStats<PitchingStats>[] }>;
+  }>(`/people/${playerId}/stats?stats=yearByYear&group=pitching`);
+  return data.stats[0]?.splits ?? [];
+}
+
 export async function getPlayerStats(
   playerId: number,
   season: number,

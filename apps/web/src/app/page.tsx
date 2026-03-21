@@ -1,18 +1,21 @@
 import Link from "next/link";
-import { getLeaders } from "@mlb-stats/mlb-api";
-import { Card, CardHeader, CardTitle, Badge } from "@/components/ui";
+import { getLeaders, getStandings } from "@mlb-stats/mlb-api";
 import { getAllJapanesePlayers } from "@/lib/japanese-players";
-import { getTeamLogoUrl } from "@/lib/constants/teams";
-import { leaderCategoryLabel } from "@/lib/utils/stats";
 import { JapanesePlayerSection } from "@/components/home/JapanesePlayerSection";
+import { LeaderBoard } from "@/components/home/LeaderBoard";
+import { DivisionStandings } from "@/components/home/DivisionStandings";
 
 const CURRENT_SEASON = 2025;
 
 export default async function HomePage() {
-  const leaders = await getLeaders(
-    "homeRuns,battingAverage,earnedRunAverage,strikeouts",
-    CURRENT_SEASON
-  );
+  const [hittingLeaders, pitchingLeaders, standings] = await Promise.all([
+    getLeaders("homeRuns,battingAverage,rbi,onBasePlusSlugging,stolenBases", CURRENT_SEASON),
+    getLeaders("earnedRunAverage,strikeouts,wins,saves,whip", CURRENT_SEASON),
+    getStandings(CURRENT_SEASON),
+  ]);
+
+  const jpPlayers = getAllJapanesePlayers();
+  const jpPlayerIds = new Set(jpPlayers.map((p) => p.mlbPlayerId));
 
   return (
     <div className="mx-auto max-w-7xl px-(--spacing-page-x) py-6 sm:py-8">
@@ -34,7 +37,7 @@ export default async function HomePage() {
         <QuickNavCard
           href="/players"
           label="日本人選手"
-          sub={`${getAllJapanesePlayers().length}名`}
+          sub={`${jpPlayers.length}名`}
           icon="🇯🇵"
           variant="jp"
         />
@@ -46,46 +49,20 @@ export default async function HomePage() {
         <JapanesePlayerSection />
       </section>
 
-      {/* League Leaders */}
-      <section>
+      {/* League Leaders with Tab Switching */}
+      <section className="mb-8 sm:mb-10">
         <SectionHeading title="リーグリーダー" sub={`${CURRENT_SEASON}シーズン`} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {leaders.map((category) => (
-            <Card key={category.leaderCategory} padding="sm">
-              <CardHeader>
-                <CardTitle className="text-sm">
-                  {leaderCategoryLabel(category.leaderCategory)}
-                </CardTitle>
-                <Badge variant="outline">{category.statGroup}</Badge>
-              </CardHeader>
-              <div className="space-y-2">
-                {category.leaders.slice(0, 5).map((leader) => (
-                  <Link
-                    key={`${leader.person.id}-${leader.rank}`}
-                    href={`/players/${leader.person.id}`}
-                    className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-(--color-surface-hover)"
-                  >
-                    <span className="tabular-nums w-5 text-xs text-(--color-text-muted)">
-                      {leader.rank}
-                    </span>
-                    <img
-                      src={getTeamLogoUrl(leader.team.id)}
-                      alt=""
-                      className="size-5 object-contain"
-                      loading="lazy"
-                    />
-                    <span className="flex-1 truncate text-sm">
-                      {leader.person.fullName}
-                    </span>
-                    <span className="tabular-nums text-sm font-semibold text-(--color-amber-bright)">
-                      {leader.value}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </Card>
-          ))}
-        </div>
+        <LeaderBoard
+          hittingCategories={hittingLeaders}
+          pitchingCategories={pitchingLeaders}
+          japanesePlayerIds={jpPlayerIds}
+        />
+      </section>
+
+      {/* Division Standings */}
+      <section>
+        <SectionHeading title="地区順位表" sub={`${CURRENT_SEASON}シーズン`} />
+        <DivisionStandings standings={standings} />
       </section>
     </div>
   );

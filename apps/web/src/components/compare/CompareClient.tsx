@@ -182,6 +182,8 @@ function PlayerSelector({
   );
 }
 
+type CompareTab = "hitting" | "pitching";
+
 function CompareTable({
   player1,
   player2,
@@ -189,82 +191,147 @@ function CompareTable({
   player1: PlayerData;
   player2: PlayerData;
 }) {
-  const bothHitting = player1.hitting && player2.hitting;
-  const bothPitching = player1.pitching && player2.pitching;
+  const hasHitting = !!(player1.hitting || player2.hitting);
+  const hasPitching = !!(player1.pitching || player2.pitching);
+  const bothHitting = !!(player1.hitting && player2.hitting);
+  const bothPitching = !!(player1.pitching && player2.pitching);
+
+  const p1DualThreat = !!(player1.hitting && player1.pitching);
+  const p2DualThreat = !!(player2.hitting && player2.pitching);
+  const anyDualThreat = p1DualThreat || p2DualThreat;
+
+  const defaultTab: CompareTab = hasHitting ? "hitting" : "pitching";
+  const [activeTab, setActiveTab] = useState<CompareTab>(defaultTab);
 
   const hittingStats = [
-    { label: "打率", key: "avg", format: formatAvg },
-    { label: "本塁打", key: "homeRuns", format: formatInt },
-    { label: "打点", key: "rbi", format: formatInt },
-    { label: "安打", key: "hits", format: formatInt },
-    { label: "OPS", key: "ops", format: formatAvg },
-    { label: "出塁率", key: "obp", format: formatAvg },
-    { label: "長打率", key: "slg", format: formatAvg },
-    { label: "盗塁", key: "stolenBases", format: formatInt },
+    { label: "打率", key: "avg", format: formatAvg, lowerIsBetter: false },
+    { label: "本塁打", key: "homeRuns", format: formatInt, lowerIsBetter: false },
+    { label: "打点", key: "rbi", format: formatInt, lowerIsBetter: false },
+    { label: "安打", key: "hits", format: formatInt, lowerIsBetter: false },
+    { label: "OPS", key: "ops", format: formatAvg, lowerIsBetter: false },
+    { label: "出塁率", key: "obp", format: formatAvg, lowerIsBetter: false },
+    { label: "長打率", key: "slg", format: formatAvg, lowerIsBetter: false },
+    { label: "盗塁", key: "stolenBases", format: formatInt, lowerIsBetter: false },
   ];
 
   const pitchingStats = [
-    { label: "防御率", key: "era", format: formatEra },
-    { label: "WHIP", key: "whip", format: formatEra },
-    { label: "勝利", key: "wins", format: formatInt },
-    { label: "敗北", key: "losses", format: formatInt },
-    { label: "奪三振", key: "strikeOuts", format: formatInt },
-    { label: "セーブ", key: "saves", format: formatInt },
-    { label: "投球回", key: "inningsPitched", format: (v: string | number) => String(v) },
+    { label: "防御率", key: "era", format: formatEra, lowerIsBetter: true },
+    { label: "WHIP", key: "whip", format: formatEra, lowerIsBetter: true },
+    { label: "勝利", key: "wins", format: formatInt, lowerIsBetter: false },
+    { label: "敗北", key: "losses", format: formatInt, lowerIsBetter: true },
+    { label: "奪三振", key: "strikeOuts", format: formatInt, lowerIsBetter: false },
+    { label: "セーブ", key: "saves", format: formatInt, lowerIsBetter: false },
+    { label: "投球回", key: "inningsPitched", format: (v: string | number) => String(v), lowerIsBetter: false },
   ];
 
   return (
     <div className="space-y-6 animate-(--animate-fade-in)">
       {/* Player Headers */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <PlayerHeader player={player1.player} />
+        <PlayerHeader player={player1.player} isDualThreat={p1DualThreat} />
         <span className="font-(family-name:--font-display) text-lg font-bold text-(--color-text-muted)">
           VS
         </span>
-        <PlayerHeader player={player2.player} align="right" />
+        <PlayerHeader player={player2.player} align="right" isDualThreat={p2DualThreat} />
       </div>
 
+      {/* Tab Switcher */}
+      {hasHitting && hasPitching && (
+        <div className="flex gap-1 rounded-lg bg-(--color-surface) p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab("hitting")}
+            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
+              activeTab === "hitting"
+                ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
+            }`}
+          >
+            打撃比較
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("pitching")}
+            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-all ${
+              activeTab === "pitching"
+                ? "bg-(--color-amber-muted) text-(--color-amber-bright) shadow-sm"
+                : "text-(--color-text-muted) hover:text-(--color-text-secondary)"
+            }`}
+          >
+            投手比較
+          </button>
+        </div>
+      )}
+
+      {/* Dual Threat Notice */}
+      {anyDualThreat && (
+        <div className="flex items-center gap-2 rounded-lg bg-(--color-amber-muted) px-3 py-2 text-xs text-(--color-amber-bright)">
+          <Badge variant="amber">二刀流</Badge>
+          <span>
+            {p1DualThreat && p2DualThreat
+              ? "両選手とも二刀流 — 打撃・投手両方のスタッツを比較できます"
+              : `${p1DualThreat ? player1.player.fullName : player2.player.fullName}は二刀流選手です`}
+          </span>
+        </div>
+      )}
+
       {/* Hitting Comparison */}
-      {bothHitting && (
-        <Card>
+      {activeTab === "hitting" && (
+        <Card className="animate-(--animate-fade-in)">
           <CardHeader>
             <CardTitle>打撃比較</CardTitle>
           </CardHeader>
-          <div className="space-y-2">
-            {hittingStats.map(({ label, key, format }) => (
-              <CompareRow
-                key={key}
-                label={label}
-                value1={format(player1.hitting![key] as string | number)}
-                value2={format(player2.hitting![key] as string | number)}
-                raw1={Number(player1.hitting![key])}
-                raw2={Number(player2.hitting![key])}
-                higherIsBetter={key !== "era"}
-              />
-            ))}
-          </div>
+          {bothHitting ? (
+            <div className="space-y-2">
+              {hittingStats.map(({ label, key, format, lowerIsBetter }) => (
+                <CompareRow
+                  key={key}
+                  label={label}
+                  value1={format(player1.hitting![key] as string | number)}
+                  value2={format(player2.hitting![key] as string | number)}
+                  raw1={Number(player1.hitting![key])}
+                  raw2={Number(player2.hitting![key])}
+                  higherIsBetter={!lowerIsBetter}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="py-4 text-center text-sm text-(--color-text-muted)">
+              {!player1.hitting
+                ? `${player1.player.fullName}の打撃データがありません`
+                : `${player2.player.fullName}の打撃データがありません`}
+            </p>
+          )}
         </Card>
       )}
 
       {/* Pitching Comparison */}
-      {bothPitching && (
-        <Card>
+      {activeTab === "pitching" && (
+        <Card className="animate-(--animate-fade-in)">
           <CardHeader>
             <CardTitle>投手比較</CardTitle>
           </CardHeader>
-          <div className="space-y-2">
-            {pitchingStats.map(({ label, key, format }) => (
-              <CompareRow
-                key={key}
-                label={label}
-                value1={format(player1.pitching![key] as string | number)}
-                value2={format(player2.pitching![key] as string | number)}
-                raw1={Number(player1.pitching![key])}
-                raw2={Number(player2.pitching![key])}
-                higherIsBetter={key !== "era" && key !== "whip" && key !== "losses"}
-              />
-            ))}
-          </div>
+          {bothPitching ? (
+            <div className="space-y-2">
+              {pitchingStats.map(({ label, key, format, lowerIsBetter }) => (
+                <CompareRow
+                  key={key}
+                  label={label}
+                  value1={format(player1.pitching![key] as string | number)}
+                  value2={format(player2.pitching![key] as string | number)}
+                  raw1={Number(player1.pitching![key])}
+                  raw2={Number(player2.pitching![key])}
+                  higherIsBetter={!lowerIsBetter}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="py-4 text-center text-sm text-(--color-text-muted)">
+              {!player1.pitching
+                ? `${player1.player.fullName}の投手データがありません`
+                : `${player2.player.fullName}の投手データがありません`}
+            </p>
+          )}
         </Card>
       )}
     </div>
@@ -274,9 +341,11 @@ function CompareTable({
 function PlayerHeader({
   player,
   align = "left",
+  isDualThreat = false,
 }: {
   player: PlayerData["player"];
   align?: "left" | "right";
+  isDualThreat?: boolean;
 }) {
   return (
     <div className={`flex items-center gap-3 ${align === "right" ? "flex-row-reverse text-right" : ""}`}>
@@ -288,9 +357,14 @@ function PlayerHeader({
         />
       )}
       <div>
-        <p className="font-(family-name:--font-display) text-sm font-semibold">
-          {player.fullName}
-        </p>
+        <div className={`flex items-center gap-1.5 ${align === "right" ? "flex-row-reverse" : ""}`}>
+          <p className="font-(family-name:--font-display) text-sm font-semibold">
+            {player.fullName}
+          </p>
+          {isDualThreat && (
+            <Badge variant="amber" className="text-[10px]">二刀流</Badge>
+          )}
+        </div>
         <p className="text-xs text-(--color-text-muted)">
           {player.currentTeam?.name}
         </p>

@@ -1,12 +1,15 @@
 version: "3"
 
+dotenv: [".env"]
+
 vars:
   TURBO: pnpm turbo run
 
 tasks:
   # === Development ===
   dev:
-    desc: Start development server
+    desc: Start development server (DB + Next.js)
+    deps: [db:up]
     cmd: "{{.TURBO}} dev"
 
   # === Build ===
@@ -48,6 +51,70 @@ tasks:
     cmds:
       - task: lint:fix
       - task: fmt
+
+  # === Database ===
+  db:up:
+    desc: PostgreSQLコンテナを起動
+    cmd: docker compose up -d
+
+  db:down:
+    desc: PostgreSQLコンテナを停止
+    cmd: docker compose down
+
+  db:generate:
+    desc: Drizzleマイグレーションファイルを生成
+    cmd: pnpm --filter @mlb-stats/db db:generate
+
+  db:migrate:
+    desc: マイグレーションを実行
+    cmd: pnpm --filter @mlb-stats/db db:migrate
+
+  db:push:
+    desc: スキーマを直接DBに反映
+    cmd: pnpm --filter @mlb-stats/db db:push
+
+  db:seed:
+    desc: シードデータ（日本人選手）を投入
+    cmd: pnpm --filter @mlb-stats/db db:seed
+
+  db:studio:
+    desc: Drizzle Studioを起動（ブラウザ管理画面）
+    cmd: pnpm --filter @mlb-stats/db db:studio
+
+  db:reset:
+    desc: DBを削除して再作成（マイグレーション＋シード）
+    cmds:
+      - docker compose down -v
+      - docker compose up -d
+      - sleep 2
+      - task: db:migrate
+      - task: db:seed
+
+  # === Python / pybaseball ===
+  py:setup:
+    desc: Python仮想環境を作成して依存をインストール
+    dir: scripts/pybaseball
+    cmds:
+      - uv venv .venv
+      - uv pip install -r requirements.txt
+    status:
+      - test -d .venv
+
+  py:fetch:
+    desc: "セイバーメトリクスを取得（例: task py:fetch -- --season 2024）"
+    deps: [py:setup]
+    cmd: scripts/pybaseball/.venv/bin/python scripts/pybaseball/fetch_sabermetrics.py {{.CLI_ARGS}}
+
+  # === Setup ===
+  setup:
+    desc: プロジェクト初期セットアップ（依存＋DB＋シード＋Python）
+    cmds:
+      - pnpm install
+      - task: db:up
+      - sleep 2
+      - task: db:migrate
+      - task: db:seed
+      - task: py:setup
 
   # === Maintenance ===
   clean:

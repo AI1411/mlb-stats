@@ -21,6 +21,10 @@ build/
 *.swp
 *.swo
 
+# python
+.venv/
+__pycache__/
+
 # OS
 .DS_Store
 Thumbs.db

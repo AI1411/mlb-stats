@@ -9,7 +9,15 @@
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
     "type-check": "turbo run type-check",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @mlb-stats/db db:generate",
+    "db:migrate": "pnpm --filter @mlb-stats/db db:migrate",
+    "db:push": "pnpm --filter @mlb-stats/db db:push",
+    "db:seed": "pnpm --filter @mlb-stats/db db:seed",
+    "db:studio": "pnpm --filter @mlb-stats/db db:studio",
+    "db:fetch": "scripts/pybaseball/.venv/bin/python scripts/pybaseball/fetch_sabermetrics.py"
   },
   "devDependencies": {
     "oxfmt": "^0",

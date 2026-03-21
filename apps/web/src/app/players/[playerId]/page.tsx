@@ -23,14 +23,14 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const jpPlayers = getAllJapanesePlayers();
+  const jpPlayers = await getAllJapanesePlayers();
   return jpPlayers.map((p) => ({ playerId: String(p.mlbPlayerId) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { playerId } = await params;
   const player = await getPlayer(Number(playerId));
-  const jp = getJapaneseName(Number(playerId));
+  const jp = await getJapaneseName(Number(playerId));
   return {
     title: jp ? `${jp.ja} (${player.fullName})` : player.fullName,
   };
@@ -47,8 +47,8 @@ export default async function PlayerDetailPage({ params }: Props) {
     getPlayerCareerPitching(id),
   ]);
 
-  const jp = getJapaneseName(id);
-  const isJP = isJapanesePlayer(id);
+  const jp = await getJapaneseName(id);
+  const isJP = await isJapanesePlayer(id);
 
   const hittingSeason = stats.hitting[0];
   const pitchingSeason = stats.pitching[0];

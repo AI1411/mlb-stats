@@ -6,7 +6,7 @@ import { getTeamLogoUrl } from "@/lib/constants/teams";
 import { positionLabel } from "@/lib/utils/stats";
 
 export async function JapanesePlayerSection() {
-  const jpPlayers = getAllJapanesePlayers();
+  const jpPlayers = await getAllJapanesePlayers();
 
   const players = await Promise.all(
     jpPlayers.map(async (jp) => {

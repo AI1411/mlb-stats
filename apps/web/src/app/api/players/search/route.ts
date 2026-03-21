@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   );
 
   if (isJapanese) {
-    const jpResults = searchJapanesePlayers(query);
+    const jpResults = await searchJapanesePlayers(query);
     const results = jpResults.map((jp) => ({
       id: jp.mlbPlayerId,
       fullName: jp.en,
@@ -40,19 +40,21 @@ export async function GET(request: NextRequest) {
     filtered = filtered.filter((p) => p.currentTeam?.id === tid);
   }
 
-  const results = filtered.slice(0, 20).map((p) => {
-    const jp = getJapaneseName(p.id);
-    return {
-      id: p.id,
-      fullName: p.fullName,
-      japaneseName: jp?.ja ?? null,
-      isJapanese: !!jp,
-      position: p.primaryPosition.abbreviation,
-      team: p.currentTeam?.name ?? null,
-      teamId: p.currentTeam?.id ?? null,
-      active: p.active,
-    };
-  });
+  const results = await Promise.all(
+    filtered.slice(0, 20).map(async (p) => {
+      const jp = await getJapaneseName(p.id);
+      return {
+        id: p.id,
+        fullName: p.fullName,
+        japaneseName: jp?.ja ?? null,
+        isJapanese: !!jp,
+        position: p.primaryPosition.abbreviation,
+        team: p.currentTeam?.name ?? null,
+        teamId: p.currentTeam?.id ?? null,
+        active: p.active,
+      };
+    })
+  );
 
   return NextResponse.json({ results });
 }

@@ -20,6 +20,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@mlb-stats/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@mlb-stats/mlb-api':
         specifier: workspace:*
         version: link:../../packages/mlb-api

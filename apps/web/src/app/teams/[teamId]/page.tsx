@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTeams, getTeamRoster, getStandings } from "@mlb-stats/mlb-api";
 import { getTeamLogoUrl } from "@/lib/constants/teams";
+import { getAllJapanesePlayers } from "@/lib/japanese-players";
 import { RosterTable, StandingsCard } from "@/components/teams";
 
 const CURRENT_SEASON = 2025;
@@ -27,11 +28,14 @@ export default async function TeamDetailPage({ params }: Props) {
   const { teamId } = await params;
   const id = Number(teamId);
 
-  const [teams, roster, standings] = await Promise.all([
+  const [teams, roster, standings, jpPlayers] = await Promise.all([
     getTeams(),
     getTeamRoster(id),
     getStandings(CURRENT_SEASON),
+    getAllJapanesePlayers(),
   ]);
+
+  const japanesePlayerMap = new Map(jpPlayers.map((p) => [p.mlbPlayerId, p]));
 
   const team = teams.find((t) => t.id === id);
   if (!team) {
@@ -73,7 +77,7 @@ export default async function TeamDetailPage({ params }: Props) {
           />
         </div>
         <div className="lg:col-span-2">
-          <RosterTable roster={roster} />
+          <RosterTable roster={roster} japanesePlayerMap={japanesePlayerMap} />
         </div>
       </div>
     </div>

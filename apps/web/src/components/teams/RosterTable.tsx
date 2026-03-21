@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { RosterEntry } from "@mlb-stats/types";
+import type { JapanesePlayerEntry } from "@mlb-stats/types";
 import { Card, CardHeader, CardTitle, Badge, PositionBadge } from "@/components/ui";
-import { isJapanesePlayer, getJapaneseName } from "@/lib/japanese-players";
 
 interface RosterTableProps {
   roster: RosterEntry[];
+  japanesePlayerMap: Map<number, JapanesePlayerEntry>;
 }
 
 interface RosterGroup {
@@ -34,7 +35,7 @@ function groupRoster(roster: RosterEntry[]): RosterGroup[] {
   ].filter((g) => g.players.length > 0);
 }
 
-export function RosterTable({ roster }: RosterTableProps) {
+export function RosterTable({ roster, japanesePlayerMap }: RosterTableProps) {
   const groups = groupRoster(roster);
 
   return (
@@ -55,8 +56,8 @@ export function RosterTable({ roster }: RosterTableProps) {
             </h3>
             <div className="space-y-0.5">
               {players.map((entry) => {
-                const jpPlayer = getJapaneseName(entry.person.id);
-                const isJP = isJapanesePlayer(entry.person.id);
+                const jpPlayer = japanesePlayerMap.get(entry.person.id);
+                const isJP = !!jpPlayer;
                 return (
                   <Link
                     key={entry.person.id}

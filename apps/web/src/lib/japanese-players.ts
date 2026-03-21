@@ -1,37 +1,54 @@
+import { db, japanesePlayers, eq, or, ilike } from "@mlb-stats/db";
 import type { JapanesePlayerEntry } from "@mlb-stats/types";
-import namesData from "@/data/japanese-names.json";
 
-const playerMap = new Map<number, JapanesePlayerEntry>();
-
-for (const [id, entry] of Object.entries(namesData)) {
-  const raw = entry as { ja: string; en: string; kana?: string; highlight: boolean };
-  playerMap.set(Number(id), {
-    mlbPlayerId: Number(id),
-    ja: raw.ja,
-    en: raw.en,
-    kana: raw.kana,
-    highlight: raw.highlight,
-  });
+function toEntry(row: typeof japanesePlayers.$inferSelect): JapanesePlayerEntry {
+  return {
+    mlbPlayerId: row.mlbPlayerId,
+    ja: row.nameJa,
+    en: row.nameEn,
+    kana: row.nameKana ?? undefined,
+    highlight: row.highlight,
+  };
 }
 
-export function getJapaneseName(playerId: number): JapanesePlayerEntry | undefined {
-  return playerMap.get(playerId);
+export async function getJapaneseName(
+  playerId: number
+): Promise<JapanesePlayerEntry | undefined> {
+  const rows = await db
+    .select()
+    .from(japanesePlayers)
+    .where(eq(japanesePlayers.mlbPlayerId, playerId))
+    .limit(1);
+  return rows[0] ? toEntry(rows[0]) : undefined;
 }
 
-export function isJapanesePlayer(playerId: number): boolean {
-  return playerMap.has(playerId);
+export async function isJapanesePlayer(playerId: number): Promise<boolean> {
+  const rows = await db
+    .select({ mlbPlayerId: japanesePlayers.mlbPlayerId })
+    .from(japanesePlayers)
+    .where(eq(japanesePlayers.mlbPlayerId, playerId))
+    .limit(1);
+  return rows.length > 0;
 }
 
-export function getAllJapanesePlayers(): JapanesePlayerEntry[] {
-  return Array.from(playerMap.values());
+export async function getAllJapanesePlayers(): Promise<JapanesePlayerEntry[]> {
+  const rows = await db.select().from(japanesePlayers);
+  return rows.map(toEntry);
 }
 
-export function searchJapanesePlayers(query: string): JapanesePlayerEntry[] {
-  const q = query.toLowerCase();
-  return getAllJapanesePlayers().filter(
-    (p) =>
-      p.ja.includes(q) ||
-      p.en.toLowerCase().includes(q) ||
-      (p.kana && p.kana.includes(q))
-  );
+export async function searchJapanesePlayers(
+  query: string
+): Promise<JapanesePlayerEntry[]> {
+  const pattern = `%${query}%`;
+  const rows = await db
+    .select()
+    .from(japanesePlayers)
+    .where(
+      or(
+        ilike(japanesePlayers.nameJa, pattern),
+        ilike(japanesePlayers.nameEn, pattern),
+        ilike(japanesePlayers.nameKana, pattern)
+      )
+    );
+  return rows.map(toEntry);
 }

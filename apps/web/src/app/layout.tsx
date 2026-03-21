@@ -13,8 +13,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0f1a",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1a" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+  ],
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -23,7 +26,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className="dark">
+    <html lang="ja" className="dark" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement;var m=window.matchMedia('(prefers-color-scheme:dark)');d.classList.toggle('dark',m.matches);d.classList.toggle('light',!m.matches);m.addEventListener('change',function(e){d.classList.toggle('dark',e.matches);d.classList.toggle('light',!e.matches)})}catch(e){}})()`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col bg-(--color-midnight) text-(--color-text-primary) antialiased">
         <Header />
         <main className="flex-1">{children}</main>

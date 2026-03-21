@@ -1,4 +1,11 @@
-export type { Player, PlayerDetail, PlayerProfile, PlayerStats, Position, HandSide } from "./player";
+export type {
+  Player,
+  PlayerDetail,
+  PlayerProfile,
+  PlayerStats,
+  Position,
+  HandSide,
+} from "./player";
 export type { Team, TeamDetail } from "./team";
 export type { HittingStats, PitchingStats, SeasonStats } from "./stats";
 export type { Standing, DivisionStanding } from "./standing";

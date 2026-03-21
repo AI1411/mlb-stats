@@ -167,6 +167,26 @@ export default async function PlayerDetailPage({ params }: Props) {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>年度別成績推移</CardTitle>
+            <div className="flex items-center gap-1.5">
+              {careerHitting.length > 0 && (
+                <a
+                  href={`/api/players/${id}/career-csv?type=hitting`}
+                  download
+                  className="rounded-md border border-(--color-border) px-2.5 py-1 text-xs text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-hover)"
+                >
+                  打撃CSV
+                </a>
+              )}
+              {careerPitching.length > 0 && (
+                <a
+                  href={`/api/players/${id}/career-csv?type=pitching`}
+                  download
+                  className="rounded-md border border-(--color-border) px-2.5 py-1 text-xs text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-hover)"
+                >
+                  投手CSV
+                </a>
+              )}
+            </div>
           </CardHeader>
           <StatsChart
             hittingData={toChartData(careerHitting)}

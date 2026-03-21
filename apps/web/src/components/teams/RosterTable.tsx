@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, Badge, PositionBadge } from "@/components/
 interface RosterTableProps {
   roster: RosterEntry[];
   japanesePlayerMap: Map<number, JapanesePlayerEntry>;
+  teamId: number;
 }
 
 interface RosterGroup {
@@ -35,14 +36,23 @@ function groupRoster(roster: RosterEntry[]): RosterGroup[] {
   ].filter((g) => g.players.length > 0);
 }
 
-export function RosterTable({ roster, japanesePlayerMap }: RosterTableProps) {
+export function RosterTable({ roster, japanesePlayerMap, teamId }: RosterTableProps) {
   const groups = groupRoster(roster);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>40人ロスター</CardTitle>
-        <Badge variant="outline">{roster.length}名</Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline">{roster.length}名</Badge>
+          <a
+            href={`/api/teams/${teamId}/roster-csv`}
+            download
+            className="rounded-md border border-(--color-border) px-2.5 py-1 text-xs text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-hover)"
+          >
+            CSV
+          </a>
+        </div>
       </CardHeader>
 
       <div className="space-y-6">

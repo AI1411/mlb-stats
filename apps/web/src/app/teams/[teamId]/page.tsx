@@ -77,7 +77,7 @@ export default async function TeamDetailPage({ params }: Props) {
           />
         </div>
         <div className="lg:col-span-2">
-          <RosterTable roster={roster} japanesePlayerMap={japanesePlayerMap} />
+          <RosterTable roster={roster} japanesePlayerMap={japanesePlayerMap} teamId={id} />
         </div>
       </div>
     </div>

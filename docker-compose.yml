@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mlb-stats-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: mlb
+      POSTGRES_PASSWORD: mlb
+      POSTGRES_DB: mlb_stats
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

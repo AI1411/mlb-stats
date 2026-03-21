@@ -1,3 +1,15 @@
+export interface Position {
+  code: string;
+  name: string;
+  type: string;
+  abbreviation: string;
+}
+
+export interface HandSide {
+  code: string;
+  description: string;
+}
+
 export interface Player {
   id: number;
   fullName: string;
@@ -10,19 +22,40 @@ export interface Player {
   birthCountry: string;
   height: string;
   weight: number;
-  primaryPosition: {
-    code: string;
-    name: string;
-    type: string;
-    abbreviation: string;
-  };
-  batSide: { code: string; description: string };
-  pitchHand: { code: string; description: string };
+  primaryPosition: Position;
+  batSide: HandSide;
+  pitchHand: HandSide;
   currentTeam?: {
     id: number;
     name: string;
   };
   active: boolean;
+}
+
+export interface PlayerDetail extends Player {
+  nameFirstLast: string;
+  nameSlug: string;
+  birthStateProvince?: string;
+  deathDate?: string;
+  mlbDebutDate?: string;
+  lastPlayedDate?: string;
+  draftYear?: number;
+  strikeZoneTop?: number;
+  strikeZoneBottom?: number;
+  pronunciation?: string;
+  nickName?: string;
+  isPlayer: boolean;
+  isVerified: boolean;
+  gender: string;
+  useName: string;
+  useLastName: string;
+}
+
+export interface PlayerProfile {
+  player: PlayerDetail;
+  isDualThreat: boolean;
+  japaneseNameJa?: string;
+  japaneseNameKana?: string;
 }
 
 export interface PlayerStats {

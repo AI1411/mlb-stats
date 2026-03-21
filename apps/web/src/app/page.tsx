@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLeaders, getStandings } from "@mlb-stats/mlb-api";
 import { getAllJapanesePlayers } from "@/lib/japanese-players";
+
 import { JapanesePlayerSection } from "@/components/home/JapanesePlayerSection";
 import { LeaderBoard } from "@/components/home/LeaderBoard";
 import { DivisionStandings } from "@/components/home/DivisionStandings";
@@ -14,7 +15,7 @@ export default async function HomePage() {
     getStandings(CURRENT_SEASON),
   ]);
 
-  const jpPlayers = getAllJapanesePlayers();
+  const jpPlayers = await getAllJapanesePlayers();
   const jpPlayerIds = new Set(jpPlayers.map((p) => p.mlbPlayerId));
 
   return (

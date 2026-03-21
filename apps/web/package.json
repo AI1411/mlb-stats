@@ -11,6 +11,7 @@
     "clean": "rm -rf .next .turbo"
   },
   "dependencies": {
+    "@mlb-stats/db": "workspace:*",
     "@mlb-stats/mlb-api": "workspace:*",
     "@mlb-stats/types": "workspace:*",
     "next": "^15",

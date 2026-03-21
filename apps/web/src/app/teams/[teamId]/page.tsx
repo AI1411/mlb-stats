@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTeams, getTeamRoster, getStandings } from "@mlb-stats/mlb-api";
-import { Card, CardHeader, CardTitle, Badge, PositionBadge } from "@/components/ui";
 import { getTeamLogoUrl } from "@/lib/constants/teams";
-import { isJapanesePlayer, getJapaneseName } from "@/lib/japanese-players";
-import { positionLabel, formatPct } from "@/lib/utils/stats";
+import { RosterTable, StandingsCard } from "@/components/teams";
 
 const CURRENT_SEASON = 2025;
 
@@ -45,34 +42,9 @@ export default async function TeamDetailPage({ params }: Props) {
     );
   }
 
-  // Find division standing for this team
   const divisionStanding = standings.find((s) =>
     s.teamRecords.some((r) => r.team.id === id)
   );
-  const teamStanding = divisionStanding?.teamRecords;
-
-  // Group roster by position type
-  const pitchers = roster.filter(
-    (r) => r.position.type === "Pitcher"
-  );
-  const catchers = roster.filter((r) => r.position.abbreviation === "C");
-  const infielders = roster.filter((r) =>
-    ["1B", "2B", "3B", "SS"].includes(r.position.abbreviation)
-  );
-  const outfielders = roster.filter((r) =>
-    ["LF", "CF", "RF", "OF"].includes(r.position.abbreviation)
-  );
-  const designated = roster.filter(
-    (r) => r.position.abbreviation === "DH" || r.position.abbreviation === "TWP"
-  );
-
-  const rosterGroups = [
-    { label: "投手", players: pitchers },
-    { label: "捕手", players: catchers },
-    { label: "内野手", players: infielders },
-    { label: "外野手", players: outfielders },
-    { label: "指名打者", players: designated },
-  ].filter((g) => g.players.length > 0);
 
   return (
     <div className="mx-auto max-w-7xl px-(--spacing-page-x) py-6 sm:py-8">
@@ -94,108 +66,14 @@ export default async function TeamDetailPage({ params }: Props) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Division Standings */}
         <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>地区順位</CardTitle>
-            </CardHeader>
-            {teamStanding && teamStanding.length > 0 ? (
-              <div className="space-y-1">
-                {teamStanding.map((record) => {
-                  const isCurrent = record.team.id === id;
-                  return (
-                    <Link
-                      key={record.team.id}
-                      href={`/teams/${record.team.id}`}
-                      className={`flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors ${
-                        isCurrent
-                          ? "bg-(--color-amber-muted) text-(--color-amber-bright)"
-                          : "hover:bg-(--color-surface-hover)"
-                      }`}
-                    >
-                      <span className="tabular-nums w-4 text-xs text-(--color-text-muted)">
-                        {record.divisionRank}
-                      </span>
-                      <img
-                        src={getTeamLogoUrl(record.team.id)}
-                        alt=""
-                        className="size-5 object-contain"
-                      />
-                      <span className="flex-1 truncate">{record.teamName}</span>
-                      <span className="tabular-nums text-xs">
-                        {record.wins}-{record.losses}
-                      </span>
-                      <span className="tabular-nums w-10 text-right text-xs text-(--color-text-muted)">
-                        {formatPct(record.winningPercentage)}
-                      </span>
-                      <span className="tabular-nums w-8 text-right text-xs text-(--color-text-muted)">
-                        {record.gamesBack === "-" ? "—" : record.gamesBack}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-sm text-(--color-text-muted)">順位データなし</p>
-            )}
-          </Card>
+          <StandingsCard
+            teamRecords={divisionStanding?.teamRecords ?? []}
+            currentTeamId={id}
+          />
         </div>
-
-        {/* Roster */}
         <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>40人ロスター</CardTitle>
-              <Badge variant="outline">{roster.length}名</Badge>
-            </CardHeader>
-
-            <div className="space-y-6">
-              {rosterGroups.map(({ label, players }) => (
-                <div key={label}>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-(--color-text-muted)">
-                    {label}
-                    <span className="ml-1 text-(--color-text-muted)/60">
-                      ({players.length})
-                    </span>
-                  </h3>
-                  <div className="space-y-0.5">
-                    {players.map((entry) => {
-                      const jpPlayer = getJapaneseName(entry.person.id);
-                      const isJP = isJapanesePlayer(entry.person.id);
-                      return (
-                        <Link
-                          key={entry.person.id}
-                          href={`/players/${entry.person.id}`}
-                          className={`flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-(--color-surface-hover) ${
-                            isJP ? "bg-(--color-jp-red-muted)/50" : ""
-                          }`}
-                        >
-                          <span className="tabular-nums w-7 text-xs text-(--color-text-muted)">
-                            {entry.jerseyNumber ? `#${entry.jerseyNumber}` : "—"}
-                          </span>
-                          <span className="flex-1">
-                            {jpPlayer ? (
-                              <span className="flex items-center gap-1.5">
-                                <span className="font-medium">{jpPlayer.ja}</span>
-                                <span className="text-[10px] text-(--color-jp-red)">🇯🇵</span>
-                                <span className="text-xs text-(--color-text-muted)">
-                                  {entry.person.fullName}
-                                </span>
-                              </span>
-                            ) : (
-                              entry.person.fullName
-                            )}
-                          </span>
-                          <PositionBadge position={entry.position.abbreviation} />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+          <RosterTable roster={roster} />
         </div>
       </div>
     </div>

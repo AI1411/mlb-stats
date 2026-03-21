@@ -6,6 +6,8 @@ export {
   getPlayerHittingStats,
   getPlayerPitchingStats,
   getPlayerStats,
+  getPlayerCareerHitting,
+  getPlayerCareerPitching,
 } from "./players";
 export { getStandings } from "./standings";
 export { getLeaders } from "./leaders";

@@ -4,11 +4,13 @@ import { searchJapanesePlayers, getJapaneseName } from "@/lib/japanese-players";
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim();
+  const positionFilter = request.nextUrl.searchParams.get("position");
+  const teamIdFilter = request.nextUrl.searchParams.get("teamId");
+
   if (!query || query.length < 2) {
     return NextResponse.json({ results: [] });
   }
 
-  // Check if query contains Japanese characters
   const isJapanese = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(
     query
   );
@@ -24,9 +26,21 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ results });
   }
 
-  // English search via MLB Stats API
   const players = await searchPlayers(query);
-  const results = players.slice(0, 20).map((p) => {
+  let filtered = players;
+
+  if (positionFilter) {
+    filtered = filtered.filter(
+      (p) => p.primaryPosition.abbreviation === positionFilter
+    );
+  }
+
+  if (teamIdFilter) {
+    const tid = Number(teamIdFilter);
+    filtered = filtered.filter((p) => p.currentTeam?.id === tid);
+  }
+
+  const results = filtered.slice(0, 20).map((p) => {
     const jp = getJapaneseName(p.id);
     return {
       id: p.id,

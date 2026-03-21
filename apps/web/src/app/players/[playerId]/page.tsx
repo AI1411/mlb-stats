@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import type { HittingStats, PitchingStats } from "@mlb-stats/types";
+import type { HittingStats, PitchingStats, SeasonStats } from "@mlb-stats/types";
 import Link from "next/link";
-import { getPlayer, getPlayerStats } from "@mlb-stats/mlb-api";
+import { getPlayer, getPlayerStats, getPlayerCareerHitting, getPlayerCareerPitching } from "@mlb-stats/mlb-api";
 import { Card, CardHeader, CardTitle, Badge, JapanesePlayerBadge, StatValue, StatRow, StatDivider } from "@/components/ui";
 import { getTeamLogoUrl } from "@/lib/constants/teams";
-import { getJapaneseName, isJapanesePlayer } from "@/lib/japanese-players";
+import { getJapaneseName, isJapanesePlayer, getAllJapanesePlayers } from "@/lib/japanese-players";
 import {
   heightToCm,
   weightToKg,
@@ -14,11 +14,17 @@ import {
   positionLabel,
 } from "@/lib/utils/stats";
 import { StatsTabSwitcher } from "@/components/players/StatsTabSwitcher";
+import { StatsChart } from "@/components/players/StatsChart";
 
 const CURRENT_SEASON = 2025;
 
 interface Props {
   params: Promise<{ playerId: string }>;
+}
+
+export async function generateStaticParams() {
+  const jpPlayers = getAllJapanesePlayers();
+  return jpPlayers.map((p) => ({ playerId: String(p.mlbPlayerId) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,9 +40,11 @@ export default async function PlayerDetailPage({ params }: Props) {
   const { playerId } = await params;
   const id = Number(playerId);
 
-  const [player, stats] = await Promise.all([
+  const [player, stats, careerHitting, careerPitching] = await Promise.all([
     getPlayer(id),
     getPlayerStats(id, CURRENT_SEASON),
+    getPlayerCareerHitting(id),
+    getPlayerCareerPitching(id),
   ]);
 
   const jp = getJapaneseName(id);
@@ -142,8 +150,33 @@ export default async function PlayerDetailPage({ params }: Props) {
           )}
         </div>
       )}
+
+      {/* Career Stats Chart */}
+      {(careerHitting.length > 1 || careerPitching.length > 1) && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>年度別成績推移</CardTitle>
+          </CardHeader>
+          <StatsChart
+            hittingData={toChartData(careerHitting)}
+            pitchingData={toChartData(careerPitching)}
+            isDualThreat={stats.isDualThreat}
+          />
+        </Card>
+      )}
     </div>
   );
+}
+
+function toChartData(
+  seasons: SeasonStats<HittingStats>[] | SeasonStats<PitchingStats>[]
+): Array<{ season: string; [key: string]: string | number }> {
+  return seasons
+    .filter((s) => s.gameType === "R")
+    .map((s) => ({
+      season: s.season,
+      ...(s.stat as unknown as Record<string, string | number>),
+    }));
 }
 
 function ProfileItem({ label, value }: { label: string; value: string }) {

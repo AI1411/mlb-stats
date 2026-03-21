@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { Badge } from "@/components/ui";
@@ -17,25 +17,37 @@ interface SearchResult {
   active?: boolean;
 }
 
+const POSITIONS = ["SP", "RP", "C", "1B", "2B", "3B", "SS", "OF", "DH"] as const;
+
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
-export function PlayerSearch() {
+interface PlayerSearchProps {
+  teams?: Array<{ id: number; name: string }>;
+}
+
+export function PlayerSearch({ teams = [] }: PlayerSearchProps) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [positionFilter, setPositionFilter] = useState<string>("");
+  const [teamFilter, setTeamFilter] = useState<string>("");
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setQuery(value);
-
-    // Debounce 300ms
     const timer = setTimeout(() => setDebouncedQuery(value), 300);
     return () => clearTimeout(timer);
   }, []);
 
+  const searchUrl = useMemo(() => {
+    if (debouncedQuery.length < 2) return null;
+    const params = new URLSearchParams({ q: debouncedQuery });
+    if (positionFilter) params.set("position", positionFilter);
+    if (teamFilter) params.set("teamId", teamFilter);
+    return `/api/players/search?${params.toString()}`;
+  }, [debouncedQuery, positionFilter, teamFilter]);
+
   const { data, isLoading } = useSWR<{ results: SearchResult[] }>(
-    debouncedQuery.length >= 2
-      ? `/api/players/search?q=${encodeURIComponent(debouncedQuery)}`
-      : null,
+    searchUrl,
     fetcher,
     { keepPreviousData: true }
   );
@@ -45,7 +57,7 @@ export function PlayerSearch() {
   return (
     <div>
       {/* Search Input */}
-      <div className="relative mb-6">
+      <div className="relative mb-4">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
           <svg
             className="size-5 text-(--color-text-muted)"
@@ -73,6 +85,55 @@ export function PlayerSearch() {
           <div className="absolute inset-y-0 right-4 flex items-center">
             <div className="size-4 animate-spin rounded-full border-2 border-(--color-amber-glow)/30 border-t-(--color-amber-glow)" />
           </div>
+        )}
+      </div>
+
+      {/* Filters */}
+      <div className="mb-6 flex flex-wrap gap-3">
+        {/* Position Filter */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-(--color-text-muted)">ポジション:</span>
+          <button
+            type="button"
+            onClick={() => setPositionFilter("")}
+            className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+              positionFilter === ""
+                ? "bg-(--color-amber-muted) text-(--color-amber-bright)"
+                : "text-(--color-text-muted) hover:bg-(--color-surface-hover)"
+            }`}
+          >
+            全て
+          </button>
+          {POSITIONS.map((pos) => (
+            <button
+              key={pos}
+              type="button"
+              onClick={() => setPositionFilter(positionFilter === pos ? "" : pos)}
+              className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                positionFilter === pos
+                  ? "bg-(--color-amber-muted) text-(--color-amber-bright)"
+                  : "text-(--color-text-muted) hover:bg-(--color-surface-hover)"
+              }`}
+            >
+              {pos}
+            </button>
+          ))}
+        </div>
+
+        {/* Team Filter */}
+        {teams.length > 0 && (
+          <select
+            value={teamFilter}
+            onChange={(e) => setTeamFilter(e.target.value)}
+            className="rounded-md border border-(--color-border) bg-(--color-surface-elevated) px-2 py-1 text-xs text-(--color-text-secondary) focus:border-(--color-amber-glow)/50 focus:outline-none"
+          >
+            <option value="">全チーム</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
         )}
       </div>
 
